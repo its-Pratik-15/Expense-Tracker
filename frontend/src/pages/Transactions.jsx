@@ -11,6 +11,7 @@ import {
     DollarSign
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import TransactionForm from '../components/forms/TransactionForm';
 
 const Transactions = () => {
     const [transactions, setTransactions] = useState([
@@ -90,6 +91,32 @@ const Transactions = () => {
         if (window.confirm('Are you sure you want to delete this transaction?')) {
             setTransactions(prev => prev.filter(t => t.id !== id));
             toast.success('Transaction deleted successfully');
+        }
+    };
+
+    const handleAddTransaction = async (transactionData) => {
+        // TODO: Replace with actual API call
+        const newTransaction = {
+            ...transactionData,
+            id: Date.now(), // Temporary ID generation
+            createdAt: new Date().toISOString()
+        };
+
+        setTransactions(prev => [newTransaction, ...prev]);
+    };
+
+    const handleUpdateTransaction = async (transactionData) => {
+        // TODO: Replace with actual API call
+        setTransactions(prev =>
+            prev.map(t => t.id === transactionData.id ? { ...t, ...transactionData } : t)
+        );
+    };
+
+    const handleTransactionSubmit = async (transactionData) => {
+        if (editingTransaction) {
+            await handleUpdateTransaction(transactionData);
+        } else {
+            await handleAddTransaction(transactionData);
         }
     };
 
@@ -250,8 +277,8 @@ const Transactions = () => {
                                 <div key={transaction.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
                                     <div className="flex items-center space-x-4">
                                         <div className={`p-2 rounded-full ${transaction.type === 'INCOME'
-                                                ? 'bg-green-100 text-green-600'
-                                                : 'bg-red-100 text-red-600'
+                                            ? 'bg-green-100 text-green-600'
+                                            : 'bg-red-100 text-red-600'
                                             }`}>
                                             {transaction.type === 'INCOME' ? (
                                                 <ArrowUpRight className="h-4 w-4" />
@@ -300,31 +327,16 @@ const Transactions = () => {
                 </div>
             </div>
 
-            {/* Add/Edit Transaction Modal Placeholder */}
-            {showAddModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-lg p-6 w-full max-w-md">
-                        <h3 className="text-lg font-semibold mb-4">
-                            {editingTransaction ? 'Edit Transaction' : 'Add New Transaction'}
-                        </h3>
-                        <p className="text-gray-600 mb-4">Transaction form will be implemented here.</p>
-                        <div className="flex space-x-3">
-                            <button
-                                onClick={() => {
-                                    setShowAddModal(false);
-                                    setEditingTransaction(null);
-                                }}
-                                className="btn-secondary flex-1"
-                            >
-                                Cancel
-                            </button>
-                            <button className="btn-primary flex-1">
-                                {editingTransaction ? 'Update' : 'Add'} Transaction
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            {/* Transaction Form Modal */}
+            <TransactionForm
+                isOpen={showAddModal}
+                onClose={() => {
+                    setShowAddModal(false);
+                    setEditingTransaction(null);
+                }}
+                onSubmit={handleTransactionSubmit}
+                transaction={editingTransaction}
+            />
         </div>
     );
 };

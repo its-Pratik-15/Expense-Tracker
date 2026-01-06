@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import BudgetForm from '../components/forms/BudgetForm';
 
 const Budget = () => {
     const [budgets, setBudgets] = useState([
@@ -90,6 +91,31 @@ const Budget = () => {
     const handleEditBudget = (budget) => {
         setEditingBudget(budget);
         setShowAddModal(true);
+    };
+
+    const handleAddBudget = async (budgetData) => {
+        // TODO: Replace with actual API call
+        const newBudget = {
+            ...budgetData,
+            id: Date.now() // Temporary ID generation
+        };
+
+        setBudgets(prev => [...prev, newBudget]);
+    };
+
+    const handleUpdateBudget = async (budgetData) => {
+        // TODO: Replace with actual API call
+        setBudgets(prev =>
+            prev.map(b => b.id === budgetData.id ? { ...b, ...budgetData } : b)
+        );
+    };
+
+    const handleBudgetSubmit = async (budgetData) => {
+        if (editingBudget) {
+            await handleUpdateBudget(budgetData);
+        } else {
+            await handleAddBudget(budgetData);
+        }
     };
 
     return (
@@ -245,7 +271,7 @@ const Budget = () => {
                                         <div className="w-full bg-gray-200 rounded-full h-2">
                                             <div
                                                 className={`h-2 rounded-full transition-all duration-300 ${percentage >= 100 ? 'bg-red-500' :
-                                                        percentage >= 80 ? 'bg-yellow-500' : 'bg-green-500'
+                                                    percentage >= 80 ? 'bg-yellow-500' : 'bg-green-500'
                                                     }`}
                                                 style={{ width: `${Math.min(percentage, 100)}%` }}
                                             ></div>
@@ -309,31 +335,16 @@ const Budget = () => {
                 </div>
             </div>
 
-            {/* Add/Edit Budget Modal Placeholder */}
-            {showAddModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-lg p-6 w-full max-w-md">
-                        <h3 className="text-lg font-semibold mb-4">
-                            {editingBudget ? 'Edit Budget' : 'Add New Budget'}
-                        </h3>
-                        <p className="text-gray-600 mb-4">Budget form will be implemented here.</p>
-                        <div className="flex space-x-3">
-                            <button
-                                onClick={() => {
-                                    setShowAddModal(false);
-                                    setEditingBudget(null);
-                                }}
-                                className="btn-secondary flex-1"
-                            >
-                                Cancel
-                            </button>
-                            <button className="btn-primary flex-1">
-                                {editingBudget ? 'Update' : 'Add'} Budget
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            {/* Budget Form Modal */}
+            <BudgetForm
+                isOpen={showAddModal}
+                onClose={() => {
+                    setShowAddModal(false);
+                    setEditingBudget(null);
+                }}
+                onSubmit={handleBudgetSubmit}
+                budget={editingBudget}
+            />
         </div>
     );
 };
