@@ -10,15 +10,13 @@ import {
     X,
     User
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 const Navbar = () => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
-
-    // Mock user state - will be replaced with actual auth context
-    const isAuthenticated = true;
-    const user = { name: 'John Doe', email: 'john@example.com' };
+    const { isAuthenticated, user, logout } = useAuth();
 
     const navigation = [
         { name: 'Dashboard', href: '/', icon: Home },
@@ -27,8 +25,8 @@ const Navbar = () => {
         { name: 'Analytics', href: '/analytics', icon: BarChart3 },
     ];
 
-    const handleLogout = () => {
-        // TODO: Implement logout logic
+    const handleLogout = async () => {
+        await logout();
         navigate('/login');
     };
 
@@ -88,8 +86,8 @@ const Navbar = () => {
                                     key={item.name}
                                     to={item.href}
                                     className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActivePath(item.href)
-                                            ? 'text-blue-600 bg-blue-50'
-                                            : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                                        ? 'text-blue-600 bg-blue-50'
+                                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                                         }`}
                                 >
                                     <Icon className="h-4 w-4" />
@@ -141,8 +139,8 @@ const Navbar = () => {
                                         to={item.href}
                                         onClick={() => setIsMobileMenuOpen(false)}
                                         className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium transition-colors ${isActivePath(item.href)
-                                                ? 'text-blue-600 bg-blue-50'
-                                                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                                            ? 'text-blue-600 bg-blue-50'
+                                            : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                                             }`}
                                     >
                                         <Icon className="h-5 w-5" />

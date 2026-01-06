@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, PiggyBank, Mail, Lock, User } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useAuth } from '../../context/AuthContext';
 
 const Register = () => {
     const [formData, setFormData] = useState({
@@ -12,8 +13,8 @@ const Register = () => {
     });
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
+    const { register, isLoading } = useAuth();
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -48,19 +49,13 @@ const Register = () => {
 
         if (!validateForm()) return;
 
-        setIsLoading(true);
+        const result = await register(formData.name, formData.email, formData.password);
 
-        try {
-            // TODO: Replace with actual API call
-            await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
-
-            // Mock successful registration
+        if (result.success) {
             toast.success('Account created successfully!');
             navigate('/login');
-        } catch (error) {
-            toast.error('Registration failed. Please try again.');
-        } finally {
-            setIsLoading(false);
+        } else {
+            toast.error(result.error || 'Registration failed. Please try again.');
         }
     };
 

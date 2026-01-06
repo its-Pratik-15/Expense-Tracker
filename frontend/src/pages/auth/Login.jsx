@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff, PiggyBank, Mail, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useAuth } from '../../context/AuthContext';
 
 const Login = () => {
     const [formData, setFormData] = useState({
@@ -9,8 +10,11 @@ const Login = () => {
         password: ''
     });
     const [showPassword, setShowPassword] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
+    const { login, isLoading } = useAuth();
+
+    const from = location.state?.from?.pathname || '/';
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -22,19 +26,14 @@ const Login = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setIsLoading(true);
 
-        try {
-            // TODO: Replace with actual API call
-            await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+        const result = await login(formData.email, formData.password);
 
-            // Mock successful login
+        if (result.success) {
             toast.success('Login successful!');
-            navigate('/');
-        } catch (error) {
-            toast.error('Login failed. Please check your credentials.');
-        } finally {
-            setIsLoading(false);
+            navigate(from, { replace: true });
+        } else {
+            toast.error(result.error || 'Login failed. Please check your credentials.');
         }
     };
 
